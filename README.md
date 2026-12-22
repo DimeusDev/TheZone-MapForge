@@ -21,6 +21,7 @@ Run `MapForge.exe`, pick a map and press Convert. You get a view of the map from
 | Quality | Texture size and amount of detail |
 | Decals | Graffiti, signs and markings stuck onto walls and floors |
 | Scenery | What the base level of a Workshop map already had: buildings, trees, hills |
+| Race gates | The gates and flags of a map's race, off by default |
 | Remove vegetation | Leaves out trees and bushes |
 | Remove vegetation collision | Keeps them, but you fly through |
 
@@ -55,7 +56,7 @@ dotnet publish src/MapForge.App -o publish
 ```
 mapforge
 mapforge search <words>
-mapforge convert <id> [folder] [--low|--high] [--no-decals] [--no-scenery] [--no-vegetation] [--fly-through]
+mapforge convert <id> [folder] [--low|--high] [--no-decals] [--no-scenery] [--no-vegetation] [--fly-through] [--gates]
 ```
 
 Without arguments it lists the installed maps and their ids. `convert` also takes the id of any Workshop map.

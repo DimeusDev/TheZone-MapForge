@@ -18,7 +18,7 @@ public abstract partial class MapViewModel(MainViewModel owner, string id, strin
     public string Id => id;
     public string Title => title;
     public virtual string Tip => title;
-    public virtual bool HasScenery => true;
+    public virtual bool IsPlayerMade => true;
     public virtual string? Page => null;
     public bool HasPage => Page is not null;
     public string Subtitle => Status.Length > 0 ? Status : details;
@@ -121,7 +121,7 @@ public abstract partial class MapViewModel(MainViewModel owner, string id, strin
 
 public sealed class InstalledMapViewModel(MainViewModel owner, UncrashedMap map) : MapViewModel(owner, map.Id, map.Title, "")
 {
-    public override bool HasScenery => !map.IsOfficial;
+    public override bool IsPlayerMade => !map.IsOfficial;
 
     public override Task<MapFiles> Open(IProgress<ConversionProgress> progress, CancellationToken cancel) => Task.FromResult(new MapFiles(map));
 

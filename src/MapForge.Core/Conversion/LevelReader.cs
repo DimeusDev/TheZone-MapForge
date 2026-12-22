@@ -18,6 +18,7 @@ internal sealed record Placement(
     bool Triplanar = false,
     bool Foliage = false,
     bool Scenery = false,
+    bool RaceGate = false,
     USplineMeshComponent? Spline = null);
 
 internal sealed record DecalPlacement(Matrix4x4 World, Vector3 HalfSize, string Material);

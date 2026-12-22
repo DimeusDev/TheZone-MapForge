@@ -71,8 +71,10 @@
                 <StackPanel Spacing="4">
                   <CheckBox Content="Decals" IsChecked="{Binding Decals}" />
                   <TextBlock Classes="hint" Text="Graffiti, signs and markings stuck onto walls and floors" />
-                  <CheckBox Content="Scenery" IsChecked="{Binding Scenery}" IsVisible="{Binding HasScenery}" />
-                  <TextBlock Classes="hint" IsVisible="{Binding HasScenery}" Text="What the base level already had: its buildings, trees and hills" />
+                  <CheckBox Content="Scenery" IsChecked="{Binding Scenery}" IsVisible="{Binding IsPlayerMade}" />
+                  <TextBlock Classes="hint" IsVisible="{Binding IsPlayerMade}" Text="What the base level already had: its buildings, trees and hills" />
+                  <CheckBox Content="Race gates" IsChecked="{Binding RaceGates}" IsVisible="{Binding IsPlayerMade}" />
+                  <TextBlock Classes="hint" IsVisible="{Binding IsPlayerMade}" Text="The gates and flags of the map's race" />
                   <CheckBox Content="Remove vegetation" IsChecked="{Binding RemoveVegetation}" />
                   <CheckBox Content="Remove vegetation collision" IsChecked="{Binding RemoveVegetationCollision}" IsEnabled="{Binding !RemoveVegetation}" />
                   <TextBlock Classes="hint" Text="Trees and bushes stay visible but you fly through them" />

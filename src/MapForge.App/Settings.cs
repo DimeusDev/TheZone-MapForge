@@ -16,6 +16,7 @@ public sealed record Settings
     public Quality Quality { get; init; } = Quality.Medium;
     public bool Decals { get; init; } = true;
     public bool Scenery { get; init; } = true;
+    public bool RaceGates { get; init; }
     public bool Vegetation { get; init; } = true;
     public bool VegetationCollision { get; init; } = true;
 

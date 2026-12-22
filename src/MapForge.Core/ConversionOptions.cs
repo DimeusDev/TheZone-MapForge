@@ -9,7 +9,8 @@ public sealed record ConversionOptions(
     bool Decals = true,
     bool Scenery = true,
     bool Vegetation = true,
-    bool VegetationCollision = true)
+    bool VegetationCollision = true,
+    bool RaceGates = false)
 {
     /// <summary>What to call the map; its Workshop title when null.</summary>
     public string? Name { get; init; }

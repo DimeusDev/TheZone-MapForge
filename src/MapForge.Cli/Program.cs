@@ -41,7 +41,7 @@ async Task<int> Convert(string id, string[] rest)
     }
 
     var quality = rest.Contains("--low") ? Quality.Low : rest.Contains("--high") ? Quality.High : Quality.Medium;
-    var options = new ConversionOptions(quality, !rest.Contains("--no-decals"), !rest.Contains("--no-scenery"), !rest.Contains("--no-vegetation"), !rest.Contains("--fly-through"));
+    var options = new ConversionOptions(quality, !rest.Contains("--no-decals"), !rest.Contains("--no-scenery"), !rest.Contains("--no-vegetation"), !rest.Contains("--fly-through"), rest.Contains("--gates"));
     var progress = new ConsoleProgress();
     var map = AllMaps().FirstOrDefault(m => m.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
     var download = Path.Combine(Path.GetTempPath(), $"MapForge-{Environment.ProcessId}");
@@ -67,7 +67,7 @@ async Task<int> Convert(string id, string[] rest)
 
 int Usage()
 {
-    Console.Error.WriteLine("mapforge\nmapforge search <words>\nmapforge convert <id> [folder] [--low|--high] [--no-decals] [--no-scenery] [--no-vegetation] [--fly-through]");
+    Console.Error.WriteLine("mapforge\nmapforge search <words>\nmapforge convert <id> [folder] [--low|--high] [--no-decals] [--no-scenery] [--no-vegetation] [--fly-through] [--gates]");
     return 1;
 }
 

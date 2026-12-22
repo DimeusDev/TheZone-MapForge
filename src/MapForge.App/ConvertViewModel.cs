@@ -16,7 +16,7 @@ public sealed partial class ConvertViewModel(MapViewModel map, MainViewModel own
     private Task<MapFiles?> _opened = Task.FromResult<MapFiles?>(null);
 
     public string Title => map.Title;
-    public bool HasScenery => map.HasScenery;
+    public bool IsPlayerMade => map.IsPlayerMade;
     public Quality[] Qualities { get; } = Enum.GetValues<Quality>();
     public ObservableCollection<TextureViewModel> Textures { get; } = [];
 
@@ -66,6 +66,12 @@ public sealed partial class ConvertViewModel(MapViewModel map, MainViewModel own
         set => Change(owner.Settings with { Scenery = value });
     }
 
+    public bool RaceGates
+    {
+        get => owner.Settings.RaceGates;
+        set => Change(owner.Settings with { RaceGates = value });
+    }
+
     public bool RemoveVegetation
     {
         get => !owner.Settings.Vegetation;
@@ -90,7 +96,7 @@ public sealed partial class ConvertViewModel(MapViewModel map, MainViewModel own
     public bool StartIsRemoved => Preview is { } preview && !Options.Keeps(preview.Spawn.X, preview.Spawn.Y);
     public string TexturesHeader => Textures.Count == 0 ? "Textures" : $"Textures ({Textures.Count})";
 
-    public ConversionOptions Options => new(Quality, Decals, Scenery || !HasScenery, !RemoveVegetation, !RemoveVegetationCollision)
+    public ConversionOptions Options => new(Quality, Decals, Scenery || !IsPlayerMade, !RemoveVegetation, !RemoveVegetationCollision, RaceGates)
     {
         Name = Name,
         Areas = _areas,

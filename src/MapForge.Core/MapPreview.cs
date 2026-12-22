@@ -59,7 +59,7 @@ public sealed class MapPreview
                     surface = SplineBender.Bend(surface, spline);
                 if ((material.WorldTile ?? (placement.Triplanar ? materials.TriplanarTile(path) : null)) is { } tile)
                     (surface, world) = (surface.Transform(world).BoxMapped(tile), Matrix4x4.Identity);
-                Add(new Piece(surface, world, centre, Texture(path?.AssetName() ?? "none", material), placement.Scenery, vegetation));
+                Add(new Piece(surface, world, centre, Texture(path?.AssetName() ?? "none", material), placement.Scenery, placement.RaceGate, vegetation));
             }
         }
 
@@ -71,7 +71,7 @@ public sealed class MapPreview
             var looks = new TerrainMaterials(materials, landscape);
             foreach (var mesh in landscape.Build(focus ?? landscape.Centre(), TerrainTriangles))
             foreach (var (surface, material) in looks.Split(mesh))
-                Add(new Piece(surface, Matrix4x4.Identity, null, Texture(glb.NameOf(material.Index), material), false, false));
+                Add(new Piece(surface, Matrix4x4.Identity, null, Texture(glb.NameOf(material.Index), material), false, false, false));
         }
 
         progress?.Report(new("Preparing textures", 0.95));
@@ -136,6 +136,7 @@ public sealed class MapPreview
         var visible = _pieces.Where(p =>
             p.Max.X >= area.MinX && p.Min.X <= area.MaxX && p.Max.Z >= area.MinZ && p.Min.Z <= area.MaxZ
             && (options.Scenery || !p.Scenery)
+            && (options.RaceGates || !p.RaceGate)
             && (options.Vegetation || !p.Vegetation));
 
         var result = new Canvas(area, width, height);
@@ -160,7 +161,7 @@ public sealed class MapPreview
     }
 
     /// <param name="Centre">Null for terrain, which is cut instead of dropped whole.</param>
-    private sealed record Piece(Surface Surface, Matrix4x4 World, Vector3? Centre, int Texture, bool Scenery, bool Vegetation)
+    private sealed record Piece(Surface Surface, Matrix4x4 World, Vector3? Centre, int Texture, bool Scenery, bool RaceGate, bool Vegetation)
     {
         private readonly (Vector3 Min, Vector3 Max) _bounds = Surface.Bounds(World);
         public Vector3 Min => _bounds.Min;

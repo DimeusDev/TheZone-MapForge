@@ -98,6 +98,7 @@ public sealed class UncrashedConverter
 
         bool IsWanted(Placement placement) =>
             (_options.Scenery || !placement.Scenery)
+            && (_options.RaceGates || !placement.RaceGate)
             && _meshes.Get(placement.Mesh) is { } mesh
             && _crop.Contains(mesh.CentreOf(placement))
             && (_options.Vegetation || !scene.IsVegetation(placement, mesh));

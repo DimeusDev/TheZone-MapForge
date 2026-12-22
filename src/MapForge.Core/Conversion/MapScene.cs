@@ -139,7 +139,7 @@ internal sealed partial class MapScene
     {
         foreach (var gate in _file.Race?.CheckPoints ?? [])
             if (gate is { Transform: { } transform, RowName: { } name } && _catalogue.GateMesh(name) is { } mesh)
-                Placements.Add(new Placement(mesh, transform.Matrix, []));
+                Placements.Add(new Placement(mesh, transform.Matrix, [], RaceGate: true));
     }
 
     private void PlaceBaseLevels(Action<double> progress, CancellationToken cancel)

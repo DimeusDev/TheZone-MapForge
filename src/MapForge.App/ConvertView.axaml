@@ -1,0 +1,110 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:MapForge.App"
+             x:Class="MapForge.App.ConvertView"
+             x:DataType="app:ConvertViewModel">
+
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+      <Button DockPanel.Dock="Left" Content="Back" Command="{Binding BackCommand}" Margin="0,0,12,0" />
+      <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+    </DockPanel>
+
+    <Grid ColumnDefinitions="*,320" ColumnSpacing="16">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasAreas}">
+            <Button Content="Undo" Command="{Binding UndoAreaCommand}" />
+            <Button Content="Clear" Command="{Binding ClearAreasCommand}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <RadioButton Classes="tool" Content="Move" IsChecked="{Binding IsMoving}"
+                         ToolTip.Tip="Drag to move around, click something to find its texture" />
+            <RadioButton Classes="tool" Content="Keep area" IsChecked="{Binding IsKeeping}"
+                         ToolTip.Tip="Drag a box around what you want. Everything outside goes." />
+            <RadioButton Classes="tool" Content="Remove area" IsChecked="{Binding IsRemoving}"
+                         ToolTip.Tip="Drag a box around what you don't want" />
+          </StackPanel>
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Bottom" Classes="muted error" Margin="0,8,0,0" TextWrapping="Wrap" IsVisible="{Binding StartIsRemoved}"
+                   Text="The start point (blue dot) is in a part you removed. You would spawn over nothing." />
+        <Border CornerRadius="6" ClipToBounds="True">
+          <Panel>
+            <app:MapCanvas />
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" Margin="24">
+              <TextBlock Text="{Binding PreviewStatus}" Classes="muted" HorizontalAlignment="Center" TextWrapping="Wrap" />
+              <ProgressBar Value="{Binding PreviewProgress}" Maximum="1" Width="240" MinHeight="4" Height="4" IsVisible="{Binding IsLoading}" />
+            </StackPanel>
+          </Panel>
+        </Border>
+      </DockPanel>
+
+      <DockPanel Grid.Column="1">
+        <StackPanel DockPanel.Dock="Bottom" Spacing="10" Margin="0,12,0,0">
+          <Border Background="#2B2620" CornerRadius="6" Padding="12,10">
+            <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="#E8C48A"
+                       Text="The textures and models in this map are the property of Uncrashed. If you upload it to The Zone, it may be removed and you may be banned from uploading maps." />
+          </Border>
+          <Button Content="Convert" Classes="accent" Command="{Binding ConvertCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+        </StackPanel>
+
+        <TabControl Padding="0,12,0,0" SelectedIndex="{Binding Tab}">
+          <TabItem Header="Options">
+            <ScrollViewer>
+              <StackPanel Spacing="14">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="Name" />
+                  <TextBox Text="{Binding Name}" />
+                </StackPanel>
+                <StackPanel Spacing="6">
+                  <TextBlock Text="Saved to" />
+                  <TextBlock Classes="muted" Text="{Binding FolderText}" TextWrapping="Wrap" />
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Change folder" Click="ChangeDestination" />
+                    <Button Content="Reset" Command="{Binding ResetDestinationCommand}" IsVisible="{Binding HasCustomDestination}" />
+                  </StackPanel>
+                </StackPanel>
+                <StackPanel Spacing="6">
+                  <TextBlock Text="Quality" />
+                  <ComboBox ItemsSource="{Binding Qualities}" SelectedItem="{Binding Quality}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <StackPanel Spacing="4">
+                  <CheckBox Content="Decals" IsChecked="{Binding Decals}" />
+                  <TextBlock Classes="hint" Text="Graffiti, signs and markings stuck onto walls and floors" />
+                  <CheckBox Content="Scenery" IsChecked="{Binding Scenery}" IsVisible="{Binding HasScenery}" />
+                  <TextBlock Classes="hint" IsVisible="{Binding HasScenery}" Text="What the base level already had: its buildings, trees and hills" />
+                  <CheckBox Content="Remove vegetation" IsChecked="{Binding RemoveVegetation}" />
+                  <CheckBox Content="Remove vegetation collision" IsChecked="{Binding RemoveVegetationCollision}" IsEnabled="{Binding !RemoveVegetation}" />
+                  <TextBlock Classes="hint" Text="Trees and bushes stay visible but you fly through them" />
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+
+          <TabItem Header="{Binding TexturesHeader}">
+            <ListBox ItemsSource="{Binding Textures}" SelectedItem="{Binding SelectedTexture}" Background="Transparent" Padding="0">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="app:TextureViewModel">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <Border Width="44" Height="44" CornerRadius="4" ClipToBounds="True">
+                      <Image Source="{Binding Image}" Stretch="UniformToFill" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                      <TextBlock Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                      <TextBlock Classes="muted" Text="{Binding FileName}" IsVisible="{Binding IsReplaced}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                      <Button Content="Reset" FontSize="12" IsVisible="{Binding IsReplaced}"
+                              Command="{Binding $parent[app:ConvertView].((app:ConvertViewModel)DataContext).ResetTextureCommand}" CommandParameter="{Binding}" />
+                      <Button Content="Replace" FontSize="12" Click="ReplaceTexture" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </TabItem>
+        </TabControl>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</UserControl>

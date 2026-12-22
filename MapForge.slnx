@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/MapForge.App/MapForge.App.csproj" />
+  <Project Path="src/MapForge.Cli/MapForge.Cli.csproj" />
+  <Project Path="src/MapForge.Core/MapForge.Core.csproj" />
+</Solution>

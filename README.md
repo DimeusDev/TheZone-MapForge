@@ -26,7 +26,7 @@ Run `MapForge.exe`, pick a map and press Convert. You get a view of the map from
 
 Press Convert again and the map goes into The Zone's `custom_maps` folder, or any other folder you choose. Maps you already have are never touched: if the name is taken, the new one becomes `my_map_2`.
 
-If a game isn't found, set its folder in Settings.
+# If a game isn't found, set its folder in Settings. (you can use any version of the game you want, pirated one will work fine, but if you can please buy the game)
 
 ## Don't upload converted maps
 

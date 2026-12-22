@@ -22,12 +22,26 @@
         <TextBlock Text="MapForge" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
       </DockPanel>
 
-      <TabControl Padding="0,8,0,0">
-        <TabItem Header="{Binding WorkshopHeader}">
-          <app:MapList Maps="{Binding Workshop}" EmptyText="{Binding WorkshopEmptyText}" ShowGrid="{Binding ShowGrid}" />
+      <TabControl Padding="0,8,0,0" SelectedIndex="{Binding Tab}">
+        <TabItem Header="Installed">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="8,0,8,12">
+              <RadioButton Classes="tool" Content="{Binding SubscribedHeader}" IsChecked="{Binding ShowSubscribed}" />
+              <RadioButton Classes="tool" Content="{Binding OfficialHeader}" IsChecked="{Binding ShowOfficial}" />
+            </StackPanel>
+            <app:MapList Maps="{Binding Installed}" EmptyText="{Binding InstalledEmptyText}" ShowGrid="{Binding ShowGrid}" />
+          </DockPanel>
         </TabItem>
-        <TabItem Header="{Binding OfficialHeader}">
-          <app:MapList Maps="{Binding Official}" EmptyText="{Binding OfficialEmptyText}" ShowGrid="{Binding ShowGrid}" />
+        <TabItem Header="Workshop">
+          <DockPanel>
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="8,0,8,12">
+              <TextBox Text="{Binding Workshop.Text, Delay=400}" PlaceholderText="Search, or paste a Workshop link" />
+              <ComboBox Grid.Column="1" Width="170" ItemsSource="{Binding Workshop.Sorts}" SelectedIndex="{Binding Workshop.Sort}" />
+              <TextBlock Grid.Column="2" Classes="muted" Text="{Binding Workshop.Status}" VerticalAlignment="Center" MinWidth="80" TextAlignment="Right" />
+            </Grid>
+            <app:MapList Maps="{Binding Workshop.Maps}" EmptyText="{Binding Workshop.EmptyText}" ShowGrid="{Binding ShowGrid}"
+                         MoreCommand="{Binding Workshop.MoreCommand}" />
+          </DockPanel>
         </TabItem>
       </TabControl>
     </DockPanel>
@@ -53,6 +67,10 @@
             <TextBlock Text="Uncrashed files are read with CUE4Parse" />
             <HyperlinkButton Padding="0,4" Content="github.com/FabianFG/CUE4Parse" NavigateUri="https://github.com/FabianFG/CUE4Parse" />
           </StackPanel>
+          <StackPanel>
+            <TextBlock Text="Workshop maps are downloaded with SteamKit" />
+            <HyperlinkButton Padding="0,4" Content="github.com/SteamRE/SteamKit" NavigateUri="https://github.com/SteamRE/SteamKit" />
+          </StackPanel>
           <Button Content="Close" Command="{Binding ToggleCreditsCommand}" HorizontalAlignment="Right" />
         </StackPanel>
       </Border>
@@ -76,8 +94,8 @@
               <TextBlock Classes="muted" Text="{Binding ZoneText}" TextWrapping="Wrap" />
             </StackPanel>
           </DockPanel>
-          <TextBlock Classes="muted error" TextWrapping="Wrap" IsVisible="{Binding UncrashedIsWrong}"
-                     Text="There is no Uncrashed in this folder. Choose the one that has Uncrashed.exe in it." />
+          <TextBlock Classes="muted error" TextWrapping="Wrap" IsVisible="{Binding UncrashedProblem, Converter={x:Static ObjectConverters.IsNotNull}}"
+                     Text="{Binding UncrashedProblem}" />
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
             <Button Content="Detect again" Click="DetectFolders" />
             <Button Content="Close" Command="{Binding ToggleSettingsCommand}" />

@@ -20,10 +20,10 @@ public static class ZoneLibrary
         return candidate;
     }
 
-    public static string FolderName(UncrashedMap map, string? title = null)
+    public static string FolderName(string title, string id)
     {
         var name = new StringBuilder();
-        foreach (var c in (title ?? map.Title).Normalize(NormalizationForm.FormD))
+        foreach (var c in title.Normalize(NormalizationForm.FormD))
         {
             if (char.IsAsciiLetterOrDigit(c))
                 name.Append(char.ToLowerInvariant(c));
@@ -32,6 +32,6 @@ public static class ZoneLibrary
                 name.Append('_');
         }
         var slug = name.ToString().Trim('_');
-        return slug.Length > 0 ? slug : $"uncrashed_{map.Id}";
+        return slug.Length > 0 ? slug : $"uncrashed_{id}";
     }
 }

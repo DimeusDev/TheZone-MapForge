@@ -223,7 +223,7 @@ public sealed class UncrashedConverter
     private ConversionResult Save(string destination, MapScene scene, float turn)
     {
         _cancel.ThrowIfCancellationRequested();
-        var name = ZoneLibrary.FreeName(destination, ZoneLibrary.FolderName(_map, _options.Name));
+        var name = ZoneLibrary.FreeName(destination, ZoneLibrary.FolderName(_options.Name ?? _map.Title, _map.Id));
         var folder = Path.Combine(destination, name);
         Directory.CreateDirectory(folder);
         try

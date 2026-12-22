@@ -13,20 +13,21 @@ public sealed partial class ConvertViewModel(MapViewModel map, MainViewModel own
 {
     private readonly CancellationTokenSource _closed = new();
     private List<MapArea> _areas = [];
+    private Task<MapFiles?> _opened = Task.FromResult<MapFiles?>(null);
 
     public string Title => map.Title;
-    public bool HasScenery => !map.Map.IsOfficial;
+    public bool HasScenery => map.HasScenery;
     public Quality[] Qualities { get; } = Enum.GetValues<Quality>();
     public ObservableCollection<TextureViewModel> Textures { get; } = [];
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(FolderText))]
-    private string _name = ZoneLibrary.FolderName(map.Map);
+    private string _name = ZoneLibrary.FolderName(map.Title, map.Id);
 
     [ObservableProperty]
     private MapPreview? _preview;
 
     [ObservableProperty]
-    private string? _previewStatus = "Opening Uncrashed";
+    private string? _previewStatus = "Opening the map";
 
     [ObservableProperty]
     private double _previewProgress;
@@ -81,7 +82,7 @@ public sealed partial class ConvertViewModel(MapViewModel map, MainViewModel own
     public bool HasCustomDestination => owner.HasCustomDestination;
 
     public string FolderText => Destination is { } destination
-        ? Path.Combine(destination, ZoneLibrary.FreeName(destination, ZoneLibrary.FolderName(map.Map, Name)))
+        ? Path.Combine(destination, ZoneLibrary.FreeName(destination, ZoneLibrary.FolderName(Name, map.Id)))
         : "Choose a folder";
 
     public IReadOnlyList<MapArea> Areas => _areas;
@@ -99,8 +100,18 @@ public sealed partial class ConvertViewModel(MapViewModel map, MainViewModel own
     /// <summary>The map has to be drawn again.</summary>
     public event Action? LookChanged;
 
-    public async Task LoadPreview(string paks)
+    public void Load(string paks) => _opened = LoadPreview(paks);
+
+    /// <summary>Stops looking at the map and hands over its files, if they were opened.</summary>
+    public Task<MapFiles?> Close()
     {
+        _closed.Cancel();
+        return _opened;
+    }
+
+    private async Task<MapFiles?> LoadPreview(string paks)
+    {
+        MapFiles? files = null;
         var progress = new Progress<ConversionProgress>(p =>
         {
             if (IsLoading)
@@ -108,9 +119,10 @@ public sealed partial class ConvertViewModel(MapViewModel map, MainViewModel own
         });
         try
         {
+            files = await map.Open(progress, _closed.Token);
             var (preview, textures) = await Task.Run(() =>
             {
-                var loaded = MapPreview.Load(map.Map, paks, progress, _closed.Token);
+                var loaded = MapPreview.Load(files.Map, paks, progress, _closed.Token);
                 return (loaded, loaded.Textures.Select(t => new TextureViewModel(t, new Bitmap(new MemoryStream(t.Image)))).ToList());
             }, _closed.Token);
             foreach (var texture in textures)
@@ -127,9 +139,8 @@ public sealed partial class ConvertViewModel(MapViewModel map, MainViewModel own
             IsLoading = false;
             PreviewStatus = $"This map can't be shown: {e.Message}";
         }
+        return files;
     }
-
-    public void StopLoading() => _closed.Cancel();
 
     public void AddArea(MapRect rect) => SetAreas([.. _areas, new MapArea(rect, Tool == MapTool.Keep)]);
 
@@ -167,7 +178,7 @@ public sealed partial class ConvertViewModel(MapViewModel map, MainViewModel own
     private void ResetDestination() => SetDestination(null);
 
     [RelayCommand]
-    private void Back() => owner.CloseEditor();
+    private Task Back() => owner.CloseEditor();
 
     [RelayCommand]
     private void Convert()

@@ -5,7 +5,8 @@ Console.OutputEncoding = System.Text.Encoding.UTF8;
 return args switch
 {
     [] => List(),
-    ["convert", var id, .. var rest] => Convert(id, rest),
+    ["search", .. var words] => await Search(string.Join(' ', words)),
+    ["convert", var id, .. var rest] => await Convert(id, rest),
     _ => Usage(),
 };
 
@@ -20,29 +21,53 @@ int List()
 }
 
 IEnumerable<UncrashedMap> AllMaps() =>
-    UncrashedLibrary.WorkshopMaps().Concat(UncrashedLibrary.FindPaks() is { } paks ? UncrashedLibrary.OfficialMaps(paks) : []);
+    UncrashedLibrary.SubscribedMaps().Concat(UncrashedLibrary.FindPaks() is { } paks ? UncrashedLibrary.OfficialMaps(paks) : []);
 
-int Convert(string id, string[] rest)
+async Task<int> Search(string words)
 {
-    var map = AllMaps().FirstOrDefault(m => m.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+    foreach (var item in (await Workshop.Browse(words, WorkshopSort.Popular, 1)).Items)
+        Console.WriteLine($"  {item.Id}  {item.Title}  ({item.Author})");
+    return 0;
+}
+
+async Task<int> Convert(string id, string[] rest)
+{
     var paks = UncrashedLibrary.FindPaks();
     var destination = rest.FirstOrDefault(a => !a.StartsWith("--")) ?? ZoneLibrary.FindCustomMaps();
-    if (map is null || paks is null || destination is null)
+    if (paks is null || destination is null)
     {
-        Console.Error.WriteLine(map is null ? $"No map with id {id}." : paks is null ? "Uncrashed not found." : "The Zone not found.");
+        Console.Error.WriteLine(paks is null ? "Uncrashed not found." : "The Zone not found.");
         return 1;
     }
 
     var quality = rest.Contains("--low") ? Quality.Low : rest.Contains("--high") ? Quality.High : Quality.Medium;
     var options = new ConversionOptions(quality, !rest.Contains("--no-decals"), !rest.Contains("--no-scenery"), !rest.Contains("--no-vegetation"), !rest.Contains("--fly-through"));
-    var result = UncrashedConverter.Convert(map, paks, destination, options, new ConsoleProgress());
-    Console.WriteLine($"{result.Folder}{(result.MissingItems > 0 ? $"  ({result.MissingItems} items missing)" : "")}");
-    return 0;
+    var progress = new ConsoleProgress();
+    var map = AllMaps().FirstOrDefault(m => m.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+    var download = Path.Combine(Path.GetTempPath(), $"MapForge-{Environment.ProcessId}");
+    try
+    {
+        if (map is null && id.All(char.IsAsciiDigit) && await Workshop.Find(id) is { } item)
+            map = await WorkshopDownload.Get(item, download, progress);
+        if (map is null)
+        {
+            Console.Error.WriteLine($"No map with id {id}.");
+            return 1;
+        }
+        var result = UncrashedConverter.Convert(map, paks, destination, options, progress);
+        Console.WriteLine($"{result.Folder}{(result.MissingItems > 0 ? $"  ({result.MissingItems} items missing)" : "")}");
+        return 0;
+    }
+    finally
+    {
+        if (Directory.Exists(download))
+            Directory.Delete(download, recursive: true);
+    }
 }
 
 int Usage()
 {
-    Console.Error.WriteLine("mapforge\nmapforge convert <id> [folder] [--low|--high] [--no-decals] [--no-scenery] [--no-vegetation] [--fly-through]");
+    Console.Error.WriteLine("mapforge\nmapforge search <words>\nmapforge convert <id> [folder] [--low|--high] [--no-decals] [--no-scenery] [--no-vegetation] [--fly-through]");
     return 1;
 }
 

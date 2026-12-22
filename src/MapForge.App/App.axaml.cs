@@ -11,7 +11,11 @@ public sealed class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            MapFiles.DeleteOldDownloads();
+            desktop.Exit += (_, _) => MapFiles.DeleteDownloads();
             desktop.MainWindow = new MainWindow { DataContext = new MainViewModel(Settings.Load()) };
+        }
         base.OnFrameworkInitializationCompleted();
     }
 }

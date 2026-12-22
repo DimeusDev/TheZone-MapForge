@@ -8,20 +8,22 @@
     <TextBlock Text="{Binding #Root.EmptyText}" IsVisible="{Binding #Root.EmptyText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" />
 
-    <ScrollViewer IsVisible="{Binding !#Root.ShowGrid}">
+    <ScrollViewer ScrollChanged="Scrolled" IsVisible="{Binding !#Root.ShowGrid}">
       <ItemsControl ItemsSource="{Binding #Root.Maps}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="app:MapViewModel">
             <Border Classes="row">
               <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
                 <Border Width="80" Height="45" CornerRadius="4" ClipToBounds="True" Background="#2A2D34">
-                  <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                  <Button Classes="picture" Command="{Binding OpenPageCommand}" IsHitTestVisible="{Binding HasPage}" ToolTip.Tip="Open its Workshop page">
+                    <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                  </Button>
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
-                  <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Classes="muted" Classes.error="{Binding HasFailed}" Text="{Binding Status}"
-                             IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                             TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Status}" />
+                  <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Tip}" />
+                  <TextBlock Classes="muted" Classes.error="{Binding HasFailed}" Text="{Binding Subtitle}"
+                             IsVisible="{Binding Subtitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                             TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Subtitle}" />
                   <ProgressBar Value="{Binding Progress}" Maximum="1" MinHeight="3" Height="3" IsVisible="{Binding IsBusy}" />
                 </StackPanel>
                 <Panel Grid.Column="2" VerticalAlignment="Center">
@@ -35,7 +37,7 @@
       </ItemsControl>
     </ScrollViewer>
 
-    <ScrollViewer IsVisible="{Binding #Root.ShowGrid}">
+    <ScrollViewer ScrollChanged="Scrolled" IsVisible="{Binding #Root.ShowGrid}">
       <ItemsControl ItemsSource="{Binding #Root.Maps}" Margin="8,0,0,0">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
@@ -47,15 +49,17 @@
             <Border Classes="card">
               <StackPanel>
                 <Border Height="135" Background="#2A2D34">
-                  <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                  <Button Classes="picture" Command="{Binding OpenPageCommand}" IsHitTestVisible="{Binding HasPage}" ToolTip.Tip="Open its Workshop page">
+                    <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                  </Button>
                 </Border>
                 <ProgressBar Value="{Binding Progress}" Maximum="1" MinHeight="3" Height="3" Opacity="{Binding IsBusy, Converter={x:Static app:MapViewModel.Shown}}" />
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="10,6,10,10" Height="38">
                   <StackPanel VerticalAlignment="Center" Spacing="2">
-                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
-                    <TextBlock Classes="muted" Classes.error="{Binding HasFailed}" Text="{Binding Status}"
-                               IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Status}" />
+                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Tip}" />
+                    <TextBlock Classes="muted" Classes.error="{Binding HasFailed}" Text="{Binding Subtitle}"
+                               IsVisible="{Binding Subtitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Subtitle}" />
                   </StackPanel>
                   <Panel Grid.Column="1" VerticalAlignment="Center">
                     <Button Content="Convert" Command="{Binding ConvertCommand}" IsVisible="{Binding !IsBusy}" />

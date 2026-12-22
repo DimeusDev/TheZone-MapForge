@@ -4,6 +4,7 @@
     <PackageReference Include="AssetRipper.TextureDecoder" Version="2.6.2" />
     <PackageReference Include="CUE4Parse" Version="1.2.2.202612" />
     <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="SteamKit2" Version="3.5.0" />
   </ItemGroup>
 
 </Project>

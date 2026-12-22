@@ -1,8 +1,11 @@
 # MapForge
 
-Converts Uncrashed maps into custom maps for The Zone FPV. It works with Uncrashed's own maps and with the ones you subscribed to on the Workshop.
+Converts Uncrashed maps into custom maps for The Zone FPV. It has two tabs:
 
-You need Windows and Uncrashed installed through Steam. Nothing in Uncrashed is modified.
+- **Installed**: the maps you subscribed to in Steam, and Uncrashed's own
+- **Workshop**: search every map on Uncrashed's Workshop and convert it directly, without subscribing or logging in. The download is deleted once the map is converted.
+
+You need Windows and Uncrashed's files. A Workshop map only says which of the game's objects go where; the models and textures come from the game. It is found by itself when installed through Steam. A copy of its `Uncrashed\Content\Paks` folder also works: choose it in Settings. Nothing in Uncrashed is modified.
 
 ## Use
 
@@ -35,6 +38,7 @@ The textures and models belong to Uncrashed. If you upload a converted map to Th
 - Big maps stay big. If one runs badly, removing plants and cutting away what you don't fly helps more than Low quality.
 - Objects are kept or removed whole. Only the ground is cut along the edges of an area.
 - An Uncrashed update can break the conversion until MapForge is updated.
+- A Steam update can break the Workshop search until MapForge is updated. Pasting a map's link still works.
 
 ## Build
 
@@ -50,11 +54,12 @@ dotnet publish src/MapForge.App -o publish
 
 ```
 mapforge
+mapforge search <words>
 mapforge convert <id> [folder] [--low|--high] [--no-decals] [--no-scenery] [--no-vegetation] [--fly-through]
 ```
 
-Without arguments it lists the maps and their ids.
+Without arguments it lists the installed maps and their ids. `convert` also takes the id of any Workshop map.
 
 ## Credits
 
-Based on [map-forge](https://github.com/goodluckNito/The-Zone-FPV-mods/tree/main/map-forge) by Nito. Uncrashed files are read with [CUE4Parse](https://github.com/FabianFG/CUE4Parse).
+Based on [map-forge](https://github.com/goodluckNito/The-Zone-FPV-mods/tree/main/map-forge) by Nito. Uncrashed files are read with [CUE4Parse](https://github.com/FabianFG/CUE4Parse), and Workshop maps are downloaded with [SteamKit](https://github.com/SteamRE/SteamKit).

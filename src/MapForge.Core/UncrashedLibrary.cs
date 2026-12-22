@@ -15,15 +15,16 @@ public static class UncrashedLibrary
 
     public static string? FindGame() => Steam.FindGame(AppId);
 
-    public static string? FindPaks(string? gameFolder = null)
+    /// <param name="folder">The game's folder, or a copy of just its Paks folder.</param>
+    public static string? FindPaks(string? folder = null)
     {
-        if ((gameFolder ?? FindGame()) is not { } game)
+        if ((folder ?? FindGame()) is not { } game)
             return null;
-        var paks = Path.Combine(game, "Uncrashed", "Content", "Paks");
-        return Directory.Exists(paks) ? paks : null;
+        return new[] { Path.Combine(game, "Uncrashed", "Content", "Paks"), game }
+            .FirstOrDefault(paks => Directory.Exists(paks) && Directory.EnumerateFiles(paks, "*.pak").Any());
     }
 
-    public static IReadOnlyList<UncrashedMap> WorkshopMaps() =>
+    public static IReadOnlyList<UncrashedMap> SubscribedMaps() =>
         Steam.WorkshopItems(AppId)
             .Select(ReadItem)
             .OfType<UncrashedMap>()
@@ -45,7 +46,7 @@ public static class UncrashedLibrary
     }
 
     // Workshop items can also be drones or prop groups; only maps have an .info next to a .json.
-    private static UncrashedMap? ReadItem(string folder)
+    internal static UncrashedMap? ReadItem(string folder)
     {
         foreach (var infoPath in Directory.EnumerateFiles(folder, "*.info"))
         {
